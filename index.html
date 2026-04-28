@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Z-WIN ELITE</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;800&family=Rajdhani:wght@600;700&display=swap');
+        
+        :root {
+            --primary: #00E701; /* Stake Green */
+            --gold: #FFD700;
+            --bg-dark: #0F212E;
+            --card-bg: #1A2C38;
+            --text-grey: #B1BAD3;
+            --white: #FFFFFF;
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--white);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding-bottom: 80px;
+            overflow-x: hidden;
+        }
+
+        /* --- HEADER --- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #1A2C38;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .brand { font-family: 'Rajdhani', sans-serif; font-size: 24px; font-weight: 800; letter-spacing: 1px; color: var(--white); }
+        .brand span { color: var(--primary); }
+        .user-pill { background: #0F212E; padding: 5px 12px; border-radius: 20px; font-size: 12px; color: var(--primary); border: 1px solid var(--primary); }
+
+        /* --- LIVE TICKER --- */
+        .ticker-wrap { background: #0b1820; overflow: hidden; height: 30px; display: flex; align-items: center; }
+        .ticker { display: flex; animation: scroll 20s linear infinite; white-space: nowrap; }
+        .ticker-item { margin-right: 30px; font-size: 11px; color: var(--text-grey); }
+        .ticker-item b { color: var(--primary); }
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        /* --- WALLET --- */
+        .wallet-card {
+            margin: 20px;
+            padding: 25px;
+            background: linear-gradient(160deg, #1A2C38 0%, #0F212E 100%);
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .wallet-card::before { content: ''; position: absolute; top: -50px; right: -50px; width: 100px; height: 100px; background: var(--primary); filter: blur(60px); opacity: 0.2; }
+        .bal-title { font-size: 12px; color: var(--text-grey); text-transform: uppercase; letter-spacing: 1px; }
+        .bal-value { font-size: 36px; font-weight: 800; margin: 5px 0; font-family: 'Rajdhani', sans-serif; }
+        .btn-row { display: flex; gap: 10px; margin-top: 15px; }
+        .btn { flex: 1; padding: 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 14px; }
+        .btn-deposit { background: var(--primary); color: #000; }
+        .btn-withdraw { background: #2F4553; color: var(--white); }
+        .btn:active { transform: scale(0.96); }
+
+        /* --- GAMES GRID --- */
+        .section-head { padding: 0 20px; font-size: 16px; font-weight: 700; color: var(--white); margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .section-head::before { content: ''; width: 4px; height: 20px; background: var(--primary); border-radius: 2px; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 0 20px 30px; }
+        .game-card {
+            background: var(--card-bg);
+            height: 140px;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .game-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+        .game-bg { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transition: 0.3s; }
+        .game-card:hover .game-bg { opacity: 0.3; transform: scale(1.1); }
+        
+        .game-info { position: absolute; bottom: 0; left: 0; width: 100%; padding: 15px; background: linear-gradient(to top, #1A2C38 10%, transparent); }
+        .game-title { font-weight: 700; font-size: 15px; display: block; }
+        .game-sub { font-size: 11px; color: var(--primary); }
+        .tag { position: absolute; top: 10px; right: 10px; background: #FF004E; font-size: 9px; padding: 3px 8px; border-radius: 4px; font-weight: 800; }
+
+        /* --- TAB BAR --- */
+        .tab-bar {
+            position: fixed; bottom: 0; width: 100%; background: #1A2C38;
+            display: flex; justify-content: space-around; padding: 15px 0;
+            border-top: 1px solid rgba(255,255,255,0.05); z-index: 100;
+        }
+        .tab-item { color: var(--text-grey); font-size: 20px; position: relative; }
+        .tab-item.active { color: var(--white); }
+        .tab-item.active::after { content: ''; position: absolute; bottom: -15px; left: 50%; transform: translateX(-50%); width: 20px; height: 3px; background: var(--primary); border-radius: 10px 10px 0 0; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="navbar">
+        <div class="brand">Z-WIN <span>PRO</span></div>
+        <div class="user-pill">Verify Level 1</div>
+    </div>
+
+    <!-- Live Ticker (Stake Style) -->
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item">🔥 <b>Rahul99</b> won ₹5,000 in Crash</div>
+            <div class="ticker-item">💎 <b>Vikram_X</b> won ₹12,400 in Mines</div>
+            <div class="ticker-item">🎲 <b>AmitBot</b> won ₹800 in Ludo</div>
+            <div class="ticker-item">🚀 <b>SkyHigh</b> hit 14.5x in Aviator</div>
+        </div>
+    </div>
+
+    <!-- Wallet -->
+    <div class="wallet-card">
+        <div class="bal-title">Total Balance (INR)</div>
+        <div class="bal-value">₹ 0.00</div>
+        <div class="btn-row">
+            <button class="btn btn-deposit">Wallet</button>
+            <button class="btn btn-withdraw">Withdraw</button>
+        </div>
+    </div>
+
+    <!-- Stake Originals -->
+    <div class="section-head">Casino Originals</div>
+    <div class="grid">
+        <div class="game-card">
+            <div style="position:absolute; top:30%; left:35%; font-size:40px;">💣</div>
+            <div class="game-info"><span class="game-title">Mines</span><span class="game-sub">98% RTP</span></div>
+        </div>
+        <div class="game-card">
+            <div style="position:absolute; top:30%; left:35%; font-size:40px;">🚀</div>
+            <div class="game-info"><span class="game-title">Crash X</span><span class="game-sub">Instant Win</span></div>
+        </div>
+        <div class="game-card">
+            <div style="position:absolute; top:30%; left:35%; font-size:40px;">💎</div>
+            <div class="game-info"><span class="game-title">Plinko</span><span class="game-sub">High Volatility</span></div>
+        </div>
+        <div class="game-card">
+            <div style="position:absolute; top:30%; left:35%; font-size:40px;">☸️</div>
+            <div class="game-info"><span class="game-title">Wheel</span><span class="game-sub">Spin & Win</span></div>
+        </div>
+    </div>
+
+    <!-- PvP Battles -->
+    <div class="section-head">PvP Battles (Live)</div>
+    <div class="grid">
+        <div class="game-card">
+            <span class="tag">LIVE</span>
+            <div style="position:absolute; top:30%; left:35%; font-size:40px;">♟️</div>
+            <div class="game-info"><span class="game-title">Ludo Supreme</span><span class="game-sub">2 Players</span></div>
+        </div>
+        <div class="game-card">
+            <div style="position:absolute; top:30%; left:35%; font-size:40px;">🃏</div>
+            <div class="game-info"><span class="game-title">Rummy Gold</span><span class="game-sub">Multiplayer</span></div>
+        </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="tab-bar">
+        <div class="tab-item active">🏠</div>
+        <div class="tab-item">⚖️</div>
+        <div class="tab-item">💬</div>
+        <div class="tab-item">👤</div>
+    </div>
+
+    <script>
+        // Telegram Integration
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+        tg.setHeaderColor('#1A2C38');
+        tg.setBackgroundColor('#0F212E');
+    </script>
+</body>
+</html>
